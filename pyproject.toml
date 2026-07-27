@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orchestrate-migrate-mcp"
+version = "0.1.0"
+description = "Assess Workday Studio integrations for migration to Workday Orchestrate — inventory, complexity scoring, evidence-backed assessment reports, and Orchestrate skeleton suggestions."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Adithya Sekhar Gummadi" }]
+keywords = ["workday", "studio", "orchestrate", "integrations", "migration", "mcp", "claude"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business",
+]
+dependencies = []
+
+[project.optional-dependencies]
+claude = ["anthropic>=0.40"]
+mcp = ["mcp>=1.2"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+orchestrate-migrate = "orchestrate_migrate.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/adithyasekhar/orchestrate-migrate-mcp"
+Issues = "https://github.com/adithyasekhar/orchestrate-migrate-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["orchestrate_migrate"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "RUF", "DTZ"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

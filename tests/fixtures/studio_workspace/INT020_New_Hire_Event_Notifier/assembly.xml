@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC sample assembly for orchestrate-migrate-mcp tests.
+     Fictional tenant "acme_gms1". Pattern: BP-event listener -> route ->
+     REST call-out + email. Good Business Process Template candidate. -->
+<assembly xmlns="urn:com.workday/esb/assembly" name="INT020_New_Hire_Event_Notifier">
+  <description>Notify the badge vendor when a Hire business process completes.</description>
+  <mediation name="main">
+    <ws-in name="hire-event-listener"
+        url="https://impl.workday.com/ccx/service/acme_gms1/Staffing/v40.0"/>
+    <route name="by-worker-type">
+      <when name="employee" test="worker.type == 'Employee'">
+        <workday-out name="get-worker"
+            url="https://impl.workday.com/ccx/service/acme_gms1/Human_Resources/v40.0">
+          <operation>Get_Workers</operation>
+        </workday-out>
+        <http-out name="notify-badge-vendor" url="https://api.badgevendor.example.com/v2/hires"/>
+      </when>
+      <otherwise name="contingent">
+        <email-out name="notify-hr-ops" address="hr-ops@acme.example.com"/>
+      </otherwise>
+    </route>
+    <error-handler name="on-failure">
+      <raise-error name="fail-loud"/>
+    </error-handler>
+  </mediation>
+</assembly>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC sample assembly for orchestrate-migrate-mcp tests.
+     Fictional tenant "acme_gms1" and hosts. No real customer data.
+     Pattern: simple scheduled RaaS extract -> XSLT -> SFTP delivery. -->
+<assembly xmlns="urn:com.workday/esb/assembly" name="INT010_Worker_Snapshot_To_SFTP">
+  <description>Nightly worker snapshot: RaaS report to vendor SFTP as CSV.</description>
+  <mediation name="main">
+    <local-in name="scheduled-launch"/>
+    <set-props name="init-props">
+      <property name="file.name" value="worker_snapshot.csv"/>
+    </set-props>
+    <workday-out name="fetch-raas"
+        url="https://impl.workday.com/ccx/service/customreport2/acme_gms1/int_admin/INT010_Worker_Snapshot"/>
+    <xslt name="to-csv" file="xslt/worker_snapshot_to_csv.xsl"/>
+    <sftp-out name="deliver" address="sftp://files.example-vendor.com/inbound/hr/"/>
+    <error-handler name="on-failure">
+      <email-out name="alert-team" address="int-alerts@acme.example.com"/>
+    </error-handler>
+  </mediation>
+</assembly>

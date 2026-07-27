@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC sample sub-assembly for orchestrate-migrate-mcp tests.
+     Note the *.assembly filename variant and the deliberately unclosed
+     tag near the end: this fixture exercises the malformed-XML fallback. -->
+<assembly xmlns="urn:com.workday/esb/assembly" name="SUB_Audit_Logger">
+  <description>Shared audit logger sub-assembly (hand-edited over the years).</description>
+  <mediation name="log">
+    <local-in name="invoked"/>
+    <set-props name="stamp-run-id"/>
+    <http-out name="post-audit-event" url="https://audit.acme-internal.example.com/api/events"/>
+    <error-handler name="swallow">
+      <set-props name="mark-failed"/>
+    </error-handler>
+  <!-- oops: </mediation> went missing in a hand edit years ago -->
+</assembly>

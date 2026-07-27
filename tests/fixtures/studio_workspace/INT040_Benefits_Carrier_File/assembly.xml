@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC sample assembly for orchestrate-migrate-mcp tests.
+     Fictional tenant "acme_gms1". Pattern: benefits carrier file with PGP
+     and a sub-assembly call — the "migrate with rework" middle ground. -->
+<assembly xmlns="urn:com.workday/esb/assembly" name="INT040_Benefits_Carrier_File">
+  <description>Weekly 834-style eligibility file to the medical carrier.</description>
+  <mediation name="main">
+    <local-in name="scheduled-launch"/>
+    <workday-out name="get-enrollments"
+        url="https://impl.workday.com/ccx/service/acme_gms1/Benefits_Administration/v39.0">
+      <operation>Get_Enrollments</operation>
+    </workday-out>
+    <xslt name="to-834" file="xslt/enrollments_to_834.xsl"/>
+    <mvel name="member-id-checksum"><![CDATA[
+      payload.memberId = base + luhn(base);
+    ]]></mvel>
+    <pgp-encrypt name="encrypt-for-carrier" key="carrier-public.asc"/>
+    <sftp-out name="deliver-carrier" address="sftp://edi.example-carrier.com/eligibility/"/>
+    <call name="audit-log" ref="SUB_Audit_Logger.assembly"/>
+    <error-handler name="on-failure">
+      <email-out name="alert-benefits-team" address="benefits-int@acme.example.com"/>
+    </error-handler>
+  </mediation>
+</assembly>

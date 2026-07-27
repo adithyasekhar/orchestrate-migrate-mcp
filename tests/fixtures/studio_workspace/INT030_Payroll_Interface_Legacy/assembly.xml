@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC sample assembly for orchestrate-migrate-mcp tests.
+     Fictional tenant "acme_gms1". Pattern: heavyweight legacy payroll
+     interface — splitter/aggregator, MVEL scripting, custom Java, queues.
+     Deliberately the "defer" case. -->
+<assembly xmlns="urn:com.workday/esb/assembly" name="INT030_Payroll_Interface_Legacy">
+  <description>Legacy payroll interface to on-prem system (built 2016, hand-tuned since).</description>
+  <mediation name="main">
+    <local-in name="scheduled-launch"/>
+    <workday-out name="get-payroll-results"
+        url="https://impl.workday.com/ccx/service/acme_gms1/Payroll/v33.0">
+      <operation>Get_Payroll_Results</operation>
+    </workday-out>
+    <mvel name="normalize-earnings"><![CDATA[
+      payload.earnings = payload.earnings.stream().filter(e -> e.amount != 0);
+    ]]></mvel>
+    <split name="by-company" expression="//Company">
+      <mvel name="derive-cost-center"><![CDATA[
+        row.costCenter = props['cc.prefix'] + row.dept.substring(0,4);
+      ]]></mvel>
+      <java name="legacy-gl-mapper" class="com.acme.integrations.GLMapper"/>
+      <xslt name="to-fixed-width" file="xslt/payroll_fixed_width.xsl"/>
+      <queue name="company-file-queue"/>
+    </split>
+    <aggregate name="merge-company-files"/>
+    <mvel name="trailer-record"><![CDATA[
+      out.append(String.format("T%09d", rowCount));
+    ]]></mvel>
+    <zip name="compress-batch"/>
+    <sftp-out name="deliver-payroll" address="sftp://gl.acme-onprem.example.com/payroll/in/"/>
+    <call name="audit-log" ref="SUB_Audit_Logger.assembly"/>
+    <error-handler name="per-company-errors">
+      <retry name="retry-3x" attempts="3"/>
+      <email-out name="alert-payroll-team" address="payroll-int@acme.example.com"/>
+    </error-handler>
+    <error-handler name="fatal">
+      <raise-error name="abort-run"/>
+    </error-handler>
+  </mediation>
+</assembly>
