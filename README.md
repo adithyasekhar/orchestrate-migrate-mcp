@@ -1,5 +1,9 @@
 # orchestrate-migrate-mcp
 
+[![CI](https://github.com/adithyasekhar/orchestrate-migrate-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/adithyasekhar/orchestrate-migrate-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 **Workday Studio → Orchestrate migration assessor** — parse your Studio assembly XML, complexity-score every integration for migratability, and get an evidence-backed portfolio report plus a per-integration Orchestrate build checklist.
 
 Workday Orchestrate went GA in 2025R2, and Workday's guidance is clear: build new integrations in Orchestrate, and rebuild Studio integrations *when they need significant change*. What nobody tells you is **which** of your 40 Studio integrations to rebuild first, which need rework before they can move, and which should stay put. Consulting firms sell that answer as a manual assessment engagement. This tool computes the deterministic half of it from files you already have.
