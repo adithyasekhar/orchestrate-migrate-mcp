@@ -29,7 +29,7 @@ def _load_inventory(path_or_workspace: str) -> Inventory:
     if path.is_dir():
         return scan_workspace(path)
     if path.is_file() and path.suffix == ".json":
-        return Inventory.from_dict(json.loads(path.read_text()))
+        return Inventory.from_dict(json.loads(path.read_text(encoding="utf-8")))
     raise SystemExit(f"Expected a workspace directory or inventory .json, got: {path}")
 
 
@@ -46,7 +46,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
         print(f"Not a directory: {root}", file=sys.stderr)
         return 2
     inv = scan_workspace(root)
-    Path(args.output).write_text(json.dumps(inv.to_dict(), indent=2))
+    Path(args.output).write_text(json.dumps(inv.to_dict(), indent=2), encoding="utf-8")
     print(f"Scanned {len(inv.assemblies)} assembly file(s) -> {args.output}")
     for a in inv.assemblies:
         print(f"  {a.name}: {a.total_steps()} steps, "
@@ -60,7 +60,7 @@ def cmd_assess(args: argparse.Namespace) -> int:
     assessments, status = _assess(inv, args.claude)
     if status:
         print(status, file=sys.stderr)
-    Path(args.output).write_text(json.dumps(render_json(assessments), indent=2))
+    Path(args.output).write_text(json.dumps(render_json(assessments), indent=2), encoding="utf-8")
     print(f"Assessed {len(assessments)} integration(s) -> {args.output}")
     for a in assessments:
         print(f"  [{a.recommendation:>20}] {a.name}  score={a.score} ({a.tier})")
@@ -75,7 +75,7 @@ def cmd_skeleton(args: argparse.Namespace) -> int:
     skeleton = build_skeleton(scan_assembly(path))
     out = json.dumps(skeleton, indent=2)
     if args.output:
-        Path(args.output).write_text(out)
+        Path(args.output).write_text(out, encoding="utf-8")
         print(f"Skeleton -> {args.output} "
               f"({len(skeleton['steps'])} steps, {len(skeleton['todos'])} TODOs)")
     else:
@@ -88,14 +88,14 @@ def _write_reports(assessments: list[Assessment], outdir: Path, label: str) -> l
     md = outdir / "migration-assessment.md"
     html = outdir / "migration-assessment.html"
     js = outdir / "assessments.json"
-    md.write_text(render_markdown(assessments, label))
-    html.write_text(render_html(assessments, label))
-    js.write_text(json.dumps(render_json(assessments), indent=2))
+    md.write_text(render_markdown(assessments, label), encoding="utf-8")
+    html.write_text(render_html(assessments, label), encoding="utf-8")
+    js.write_text(json.dumps(render_json(assessments), indent=2), encoding="utf-8")
     return [md, html, js]
 
 
 def cmd_report(args: argparse.Namespace) -> int:
-    data = json.loads(Path(args.assessments).read_text())
+    data = json.loads(Path(args.assessments).read_text(encoding="utf-8"))
     # Round-trip through dicts: rebuild lightweight Assessment objects.
     from .models import MappingFinding
 
@@ -132,7 +132,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     skel_dir.mkdir(exist_ok=True)
     for asm in inv.assemblies:
         skeleton = build_skeleton(asm)
-        (skel_dir / f"{asm.name}.skeleton.json").write_text(json.dumps(skeleton, indent=2))
+        (skel_dir / f"{asm.name}.skeleton.json").write_text(json.dumps(skeleton, indent=2), encoding="utf-8")
     counts: dict[str, int] = {}
     for a in assessments:
         counts[a.recommendation] = counts.get(a.recommendation, 0) + 1
