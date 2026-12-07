@@ -153,7 +153,7 @@ def generate_assessment_report(output_dir: str, label: str = "") -> str:
     md = outdir / "migration-assessment.md"
     html = outdir / "migration-assessment.html"
     js = outdir / "assessments.json"
-    md.write_text(render_markdown(assessments, label))
-    html.write_text(render_html(assessments, label))
-    js.write_text(json.dumps(render_json(assessments), indent=2))
+    md.write_text(render_markdown(assessments, label), encoding="utf-8")
+    html.write_text(render_html(assessments, label), encoding="utf-8")
+    js.write_text(json.dumps(render_json(assessments), indent=2), encoding="utf-8")
     return json.dumps({"written": [str(md), str(html), str(js)]})
